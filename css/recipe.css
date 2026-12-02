@@ -1,0 +1,76 @@
+/* ---------- recipe detail ---------- */
+.back{display:inline-flex;align-items:center;gap:7px;color:var(--ink-soft);font-weight:500;font-size:.92rem;margin-bottom:18px;transition:.16s}
+.back:hover{color:var(--crust);gap:10px}
+.back svg{width:17px;height:17px}
+
+.rhead{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;flex-wrap:wrap;margin-bottom:4px}
+.rhead .tag{font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--crust)}
+.rhead h2{font-family:'Fraunces',serif;font-weight:600;font-size:clamp(1.7rem,4.5vw,2.5rem);letter-spacing:-.02em;line-height:1.05;margin-top:5px}
+.rhead .desc{color:var(--ink-soft);margin-top:8px;max-width:54ch}
+.rh-actions{display:flex;gap:7px;flex-wrap:wrap}
+.btn{padding:9px 15px;border-radius:11px;font-weight:600;font-size:.88rem;border:1px solid var(--line-strong);
+  color:var(--ink);background:var(--card);transition:.16s;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.btn svg{width:16px;height:16px}
+.btn:hover{border-color:var(--crust);color:var(--crust)}
+.btn.primary{background:var(--crust);color:#FBF6EC;border-color:var(--crust)}
+.btn.primary:hover{background:var(--crust-deep);color:#fff}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--ink-soft)}
+.btn.ghost:hover{background:var(--card);color:var(--warn);border-color:var(--line)}
+
+.ver-row{display:flex;align-items:center;gap:10px;margin:20px 0 4px;flex-wrap:wrap}
+.ver-row label{font-size:.82rem;color:var(--ink-soft);font-weight:500}
+select.ver{background:var(--card);border:1px solid var(--line-strong);border-radius:10px;padding:7px 12px;font-weight:600;outline:none;cursor:pointer}
+
+.scale-panel{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);margin-top:22px;overflow:hidden;
+}
+.sp-head{padding:18px 20px 4px;display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between}
+.sp-head .ttl{font-family:'Fraunces',serif;font-weight:600;font-size:1.3rem}
+.sp-head .sub{font-size:.84rem;color:var(--ink-soft);margin-top:2px}
+.sp-controls{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.mini-field{display:flex;flex-direction:column;gap:3px}
+.mini-field span{font-size:.68rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft)}
+.mini-field input{width:92px;background:var(--paper);border:1px solid var(--line-strong);border-radius:10px;
+  padding:8px 10px;text-align:center;font-family:'JetBrains Mono',monospace;font-weight:700;outline:none;transition:.16s}
+.mini-field input:focus{border-color:var(--crust);box-shadow:0 0 0 3px color-mix(in srgb,var(--crust) 16%,transparent)}
+.reset-btn{align-self:flex-end;font-size:.82rem;color:var(--ink-soft);padding:8px 12px;border-radius:10px;border:1px solid var(--line);transition:.16s;display:flex;gap:6px;align-items:center}
+.reset-btn svg{width:15px;height:15px}
+.reset-btn:hover{color:var(--crust);border-color:var(--crust)}
+
+/* ingredient table */
+table{width:100%;border-collapse:collapse;margin-top:14px}
+thead th{font-size:.68rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-soft);
+  text-align:left;padding:8px 20px;border-bottom:1px solid var(--line)}
+thead th.num{text-align:right}
+tbody td{padding:13px 20px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr{transition:background .15s}
+tbody tr.anchored{background:color-mix(in srgb,var(--butter) 16%,transparent)}
+.ing-name{font-weight:600}
+.ing-orig{font-size:.76rem;color:var(--ink-soft);font-family:'JetBrains Mono',monospace}
+td.num{text-align:right;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:1.04rem}
+.wcell{display:inline-flex;align-items:center;gap:4px;justify-content:flex-end}
+.winput{width:88px;background:var(--paper);border:1px solid var(--line-strong);border-radius:9px;
+  padding:6px 8px;text-align:right;font-family:'JetBrains Mono',monospace;font-weight:700;outline:none;transition:.16s}
+.winput:focus{border-color:var(--crust);box-shadow:0 0 0 3px color-mix(in srgb,var(--crust) 16%,transparent)}
+.unit{font-size:.78rem;color:var(--ink-soft)}
+.anchor-btn{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:var(--ink-soft);transition:.15s;flex:none}
+.anchor-btn:hover{background:var(--paper-2);color:var(--crust)}
+.anchor-btn.on{color:var(--butter)}
+.anchor-btn svg{width:17px;height:17px}
+td.cost{text-align:right;font-family:'JetBrains Mono',monospace;color:var(--sage);font-weight:600;font-size:.92rem}
+tfoot td{padding:15px 20px;font-weight:700}
+tfoot .lbl{color:var(--ink-soft);font-weight:600;white-space:nowrap}
+tfoot .tot{text-align:right;font-family:'JetBrains Mono',monospace;font-size:1.15rem;color:var(--sage-deep)}
+.per-serv{font-size:.8rem;color:var(--ink-soft);font-weight:500;text-align:right;padding:2px 20px 14px}
+.per-serv b{font-family:'JetBrains Mono',monospace;color:var(--sage)}
+
+.num-flash{animation:flash .5s ease}
+@keyframes flash{0%{color:var(--butter)}100%{}}
+
+/* notes */
+.notes-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin-top:22px;box-shadow:var(--shadow)}
+.notes-card h4{font-family:'Fraunces',serif;font-weight:600;font-size:1.2rem;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.notes-card h4 svg{width:18px;height:18px;color:var(--sage)}
+.notes-card .body{white-space:pre-wrap;color:var(--ink-soft);line-height:1.65}
