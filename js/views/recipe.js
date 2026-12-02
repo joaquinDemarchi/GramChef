@@ -14,6 +14,7 @@ function viewRecipe(){
 
   // factor de escala
   const factor=currentFactor(r);
+  const locked=state.anchorIdx!=null;
   const hasCost=v.ingredients.some(i=>i.pricePerKg>0);
 
   const rows=v.ingredients.map((ing,idx)=>{
@@ -27,7 +28,7 @@ function viewRecipe(){
       </td>
       <td class="num">
         <span class="wcell">
-          <input class="winput" type="number" inputmode="decimal" step="any" value="${fmt(g)}" data-idx="${idx}"
+          <input class="winput" type="number" inputmode="decimal" step="any" value="${fmt(g)}" data-idx="${idx}" ${state.anchorIdx!=null&&!anchored?'readonly tabindex="-1"':''}
                  onfocus="this.select()" oninput="onWeightInput(${idx}, this.value)">
           <span class="unit">g</span>
         </span>
@@ -43,7 +44,7 @@ function viewRecipe(){
 
   // totals
   let total=0; v.ingredients.forEach(i=>{ if(i.pricePerKg>0) total+=i.grams*factor/1000*i.pricePerKg; });
-  const servingsNow = r.servings ? (state.servingsTarget ?? r.servings) : null;
+  const servingsNow = r.servings ? r.servings*factor : null;
 
   const totalGrams = v.ingredients.reduce((s,i)=>s+i.grams*factor, 0);
 
@@ -98,16 +99,16 @@ function viewRecipe(){
       <div class="sp-head">
         <div>
           <div class="ttl">Escalar receta</div>
-          <div class="sub">${state.anchorIdx!=null?`Anclado a <b>${esc(v.ingredients[state.anchorIdx].name)}</b> · escribí cuánto tenés`:'Editá cualquier peso o usá el multiplicador'}</div>
+          <div class="sub">${scaleSubtitle(v)}</div>
         </div>
         <div class="sp-controls">
           <div class="mini-field">
             <span>Multiplicador</span>
-            <input type="number" inputmode="decimal" step="any" min="0" value="${fmt(factor)}" id="multInput" onfocus="this.select()" oninput="onMultInput(this.value)">
+            <input type="number" inputmode="decimal" step="any" min="0" value="${fmt(factor)}" id="multInput" ${locked?'readonly tabindex="-1"':''} onfocus="this.select()" oninput="onMultInput(this.value)">
           </div>
           ${r.servings?`<div class="mini-field">
             <span>Porciones</span>
-            <input type="number" inputmode="decimal" step="any" min="0" value="${fmt(servingsNow)}" id="servInput" onfocus="this.select()" oninput="onServInput(this.value)">
+            <input type="number" inputmode="decimal" step="any" min="0" value="${fmt(servingsNow)}" id="servInput" ${locked?'readonly tabindex="-1"':''} onfocus="this.select()" oninput="onServInput(this.value)">
           </div>`:''}
           <button class="reset-btn" onclick="resetScale()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5"/></svg>Original</button>
         </div>
@@ -138,9 +139,21 @@ function currentFactor(r){
   return state.mult || 1;
 }
 
+/* ⚓ fija un ingrediente: su cantidad pasa a ser la única que define la escala
+   (el resto de los pesos, el multiplicador y las porciones quedan en solo lectura) */
 function toggleAnchor(idx){
   state.anchorIdx = (state.anchorIdx===idx)?null:idx;
   render();
+  if(state.anchorIdx!=null){
+    const inp=document.querySelector(`.winput[data-idx="${idx}"]`);
+    if(inp){ inp.focus(); inp.select(); }
+  }
+}
+
+function scaleSubtitle(v){
+  return state.anchorIdx!=null
+    ? `Fijado en <b>${esc(v.ingredients[state.anchorIdx].name)}</b> · escribí cuánto tenés (tocá ⚓ de nuevo para soltar)`
+    : 'Editá cualquier peso, usá el multiplicador o tocá ⚓ para fijar un ingrediente';
 }
 
 function onWeightInput(idx, val){
@@ -148,23 +161,23 @@ function onWeightInput(idx, val){
   const base=v.ingredients[idx].grams;
   const target=parseFloat(val);
   if(!isFinite(target)||base<=0){ return; }
-  state.anchorIdx=idx;
+  if(state.anchorIdx!=null && state.anchorIdx!==idx) return;
   state.mult=target/base;
   syncScaleUI(idx);
 }
 
 function onMultInput(val){
   const m=parseFloat(val);
-  if(!isFinite(m)) return;
-  state.mult=m; state.anchorIdx=null;
+  if(!isFinite(m)||state.anchorIdx!=null) return;
+  state.mult=m;
   syncScaleUI(null);
 }
 
 function onServInput(val){
   const r=curRecipe(); const s=parseFloat(val);
-  if(!isFinite(s)||!r.servings){ return; }
+  if(!isFinite(s)||!r.servings||state.anchorIdx!=null){ return; }
   state.servingsTarget=s;
-  state.mult=s/r.servings; state.anchorIdx=null;
+  state.mult=s/r.servings;
   syncScaleUI(null);
 }
 
@@ -211,7 +224,7 @@ function syncScaleUI(editingIdx){
   document.querySelectorAll('tbody tr').forEach((tr,i)=>tr.classList.toggle('anchored',state.anchorIdx===i));
   // subtítulo
   const sub=document.querySelector('.sp-head .sub');
-  if(sub){ sub.innerHTML = state.anchorIdx!=null?`Anclado a <b>${esc(v.ingredients[state.anchorIdx].name)}</b> · escribí cuánto tenés`:'Editá cualquier peso o usá el multiplicador'; }
+  if(sub){ sub.innerHTML = scaleSubtitle(v); }
 }
 
 function flash(el){ el.classList.remove('num-flash'); void el.offsetWidth; el.classList.add('num-flash'); }

@@ -74,3 +74,7 @@ tfoot .tot{text-align:right;font-family:'JetBrains Mono',monospace;font-size:1.1
 .notes-card h4{font-family:'Fraunces',serif;font-weight:600;font-size:1.2rem;margin-bottom:10px;display:flex;align-items:center;gap:8px}
 .notes-card h4 svg{width:18px;height:18px;color:var(--sage)}
 .notes-card .body{white-space:pre-wrap;color:var(--ink-soft);line-height:1.65}
+
+/* campos bloqueados mientras hay un ingrediente fijado con ⚓ */
+.winput[readonly],.mini-field input[readonly]{opacity:.55;cursor:not-allowed;background:var(--paper-2)}
+.winput[readonly]:focus,.mini-field input[readonly]:focus{border-color:var(--line-strong);box-shadow:none}
