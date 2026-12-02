@@ -27,3 +27,10 @@ js/
 ```
 
 Los scripts son clásicos (no módulos ES) y comparten variables globales, porque el HTML usa `onclick="..."`. El orden de los `<script defer>` en `index.html` importa: `main.js` va último.
+
+## Sincronización con Google Sheets
+
+- La hoja se conecta con un Apps Script publicado como App web (Extensiones → Apps Script dentro de la hoja). La URL se pega en ⚙️ y se guarda en cada dispositivo.
+- **Conectar mezcla, no reemplaza:** se juntan las recetas del dispositivo con las de la hoja; si una receta está en los dos, queda la versión guardada más recientemente. Antes se guarda una copia automática en `gramchef_backup`.
+- **Cambios pendientes:** todo cambio que la hoja no confirmó queda en `gramchef_pending` y se reenvía al abrir la app; al descargar la hoja no se pisa lo pendiente.
+- **Respaldo:** ⚙️ → Descargar respaldo (archivo `.json`) / Restaurar respaldo (suma, no borra).

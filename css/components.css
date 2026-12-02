@@ -25,3 +25,11 @@
 .sync-badge{display:inline-flex;align-items:center;gap:5px;font-size:.72rem;font-weight:600;color:var(--sage);background:color-mix(in srgb,var(--sage) 12%,transparent);padding:3px 10px;border-radius:999px;margin-left:8px}
 .sync-badge.error{color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,transparent)}
 .sync-badge.loading{color:var(--butter);background:color-mix(in srgb,var(--butter) 14%,transparent)}
+
+/* pantalla de respaldo y conexión */
+.config-card + .config-card{margin-top:18px}
+.cfg-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.config-card .hint{font-size:.8rem;color:var(--ink-soft);margin-top:10px;line-height:1.5}
+.config-card .muted{font-size:.8rem;opacity:.85}
+.config-card code{font-family:'JetBrains Mono',monospace;font-size:.82em}
+label.btn{cursor:pointer}
