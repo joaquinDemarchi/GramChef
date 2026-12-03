@@ -1,30 +1,72 @@
 /* ============================================================
    CATÁLOGO DE INGREDIENTES Y MARCAS
-   Se arma solo a partir de lo que ya cargaste en tus recetas
-   (todas las versiones) y, si la hoja lo envía, de su pestaña
-   'ingredients'. Para cada ingrediente + marca recuerda el último
-   precio por kilo que usaste.
+   DB.catalog guarda una entrada por ingrediente + marca:
+     {name, brand, pricePerKg, updatedAt}
+   Se completa solo con lo que cargás en las recetas, con la
+   pestaña 'ingredients' de la hoja (si el script la envía) y se
+   gestiona desde la sección Ingredientes.
+   DB.catalogDeleted recuerda lo que quitaste de la lista, para que
+   no vuelva salvo que lo uses al guardar una receta.
    ============================================================ */
 function norm(s){ return (s||'').toString().normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim(); }
+function catKey(name,brand){ return norm(name)+'|'+norm(brand); }
 
+/* trae al catálogo lo que aparece en las recetas (y en la hoja) */
+/* revive: claves (ingrediente|marca) que se acaban de usar al guardar una
+   receta; si estaban borradas de la lista, vuelven. */
+function ensureCatalog(revive){
+  if(!Array.isArray(DB.catalog)) DB.catalog=[];
+  if(!Array.isArray(DB.catalogDeleted)) DB.catalogDeleted=[];
+  const byKey=new Map(DB.catalog.map(e=>[catKey(e.name,e.brand),e]));
+  const deleted=new Map(DB.catalogDeleted.map(d=>[d.key,d.ts]));
+  (revive||[]).forEach(k=>deleted.delete(k));
+  const lines=[];
+  DB.recipes.forEach(r=>(r.versions||[]).forEach(v=>(v.ingredients||[]).forEach(i=>lines.push({i,ts:Number(v.ts)||0}))));
+  lines.sort((a,b)=>a.ts-b.ts);
+  lines.forEach(({i,ts})=>{
+    const name=(i.name||'').trim(), brand=(i.brand||'').trim(); if(!name) return;
+    const k=catKey(name,brand), price=Number(i.pricePerKg)||0;
+    if(deleted.has(k)) return;
+    const e=byKey.get(k);
+    if(!e){ const n={name,brand,pricePerKg:price,updatedAt:ts}; DB.catalog.push(n); byKey.set(k,n); deleted.delete(k); return; }
+    if(ts>(e.updatedAt||0)){ e.name=name; e.brand=brand; if(price>0) e.pricePerKg=price; e.updatedAt=ts; }
+    else if(!e.pricePerKg && price>0) e.pricePerKg=price;
+  });
+  // pestaña 'ingredients' de la hoja: solo suma nombres que no tengas
+  (DB.sheetIngredients||[]).forEach(x=>{
+    const name=(x.name||'').trim(); if(!name) return;
+    if(DB.catalog.some(e=>norm(e.name)===norm(name))) return;
+    if(deleted.has(catKey(name,''))) return;
+    DB.catalog.push({name,brand:'',pricePerKg:Number(x.pricePerKg)||0,updatedAt:0});
+  });
+  DB.catalogDeleted=[...deleted].map(([key,ts])=>({key,ts}));
+}
+
+/* une dos catálogos (respaldo, otro dispositivo): gana lo más reciente */
+function mergeCatalogs(a,b){
+  const m=new Map();
+  [...(a||[]),...(b||[])].forEach(e=>{ const k=catKey(e.name,e.brand), p=m.get(k);
+    if(!p || (e.updatedAt||0)>(p.updatedAt||0)) m.set(k,{...e}); });
+  return [...m.values()];
+}
+function mergeDeleted(a,b){
+  const m=new Map(); [...(a||[]),...(b||[])].forEach(d=>{ if(!m.has(d.key)||d.ts>m.get(d.key)) m.set(d.key,d.ts); });
+  return [...m].map(([key,ts])=>({key,ts}));
+}
+
+/* cuántas recetas (versión actual) usan cada ingrediente + marca */
+function catalogUses(){
+  const uses=new Map();
+  DB.recipes.forEach(r=>{ const v=r.versions[r.currentVersion]; const seen=new Set();
+    (v?.ingredients||[]).forEach(i=>{ const k=catKey(i.name,i.brand); if(seen.has(k)) return; seen.add(k); uses.set(k,(uses.get(k)||0)+1); }); });
+  return uses;
+}
+
+/* vista para las listas desplegables del editor */
 function buildCatalog(){
-  const map=new Map(); // clave: nombre|marca
-  const add=(name,brand,price,ts)=>{
-    name=(name||'').trim(); brand=(brand||'').trim();
-    if(!name) return;
-    const k=norm(name)+'|'+norm(brand);
-    const prev=map.get(k);
-    if(!prev){ map.set(k,{name,brand,pricePerKg:price>0?price:0,ts,uses:1}); return; }
-    prev.uses++;
-    if(ts>=prev.ts){ prev.name=name; prev.brand=brand; prev.ts=ts; if(price>0) prev.pricePerKg=price; }
-    else if(!prev.pricePerKg && price>0) prev.pricePerKg=price;
-  };
-  (DB.catalog||[]).forEach(c=>add(c.name,c.brand,Number(c.pricePerKg)||0,0));
-  DB.recipes.forEach(r=>(r.versions||[]).forEach(v=>{
-    const ts=Number(v.ts)||0;
-    (v.ingredients||[]).forEach(i=>add(i.name,i.brand,Number(i.pricePerKg)||0,ts));
-  }));
-  return [...map.values()];
+  if(!Array.isArray(DB.catalog)) ensureCatalog();
+  const uses=catalogUses();
+  return DB.catalog.map(e=>({name:e.name,brand:e.brand||'',pricePerKg:Number(e.pricePerKg)||0,ts:e.updatedAt||0,uses:uses.get(catKey(e.name,e.brand))||0}));
 }
 
 /* nombres únicos, los más usados primero */

@@ -6,7 +6,7 @@
    - Google Sheets / Apps Script: no se tocan (pasan directo).
    Si agregás un archivo nuevo a la app, sumalo a APP_FILES.
    ============================================================ */
-const CACHE='gramchef-v1';
+const CACHE='gramchef-v2';
 const APP_FILES=[
   "./",
   "index.html",
@@ -15,6 +15,7 @@ const APP_FILES=[
   "css/components.css",
   "css/editor.css",
   "css/home.css",
+  "css/ingredients.css",
   "css/recipe.css",
   "css/responsive.css",
   "css/variables.css",
@@ -34,6 +35,7 @@ const APP_FILES=[
   "js/views/config.js",
   "js/views/editor.js",
   "js/views/home.js",
+  "js/views/ingredients.js",
   "js/views/recipe.js",
 ];
 const NET_TIMEOUT=4000; // con señal muy mala, no esperar más que esto

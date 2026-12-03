@@ -27,6 +27,7 @@ js/
   views/home.js       Listado de recetas
   views/recipe.js     Detalle y escalado
   views/editor.js     Crear / editar / duplicar / eliminar
+  views/ingredients.js  Sección Ingredientes y marcas (precios, renombrar, quitar)
   main.js             Arranque de la app
 ```
 

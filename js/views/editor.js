@@ -141,7 +141,7 @@ function saveRecipe(){
     // nueva
     const r={ id:uid(), name:draft.name, tag, desc:(draft.desc||'').trim(), servings:draft.servings||0,
       currentVersion:0, versions:[{label:'v1',ts:Date.now(),ingredients:ings,notes:(draft.notes||'').trim()}]};
-    DB.recipes.unshift(r); saveRecipeToSheet(r); saveTagsToSheet();
+    DB.recipes.unshift(r); ensureCatalog(ings.map(i=>catKey(i.name,i.brand))); saveRecipeToSheet(r); saveTagsToSheet();
     go('recipe',r.id); toast('Receta creada');
   } else {
     // existente → preguntar sobreescribir o nueva versión
@@ -174,7 +174,7 @@ function commitSave(asNew){
   } else {
     r.versions[r.currentVersion]={...r.versions[r.currentVersion],...verData,ts:Date.now()};
   }
-  saveRecipeToSheet(r); saveTagsToSheet(); pendingSave=null;
+  ensureCatalog(pendingSave.ings.map(i=>catKey(i.name,i.brand))); saveRecipeToSheet(r); saveTagsToSheet(); pendingSave=null;
   go('recipe',r.id); toast(asNew?'Nueva versión guardada':'Cambios guardados');
 }
 

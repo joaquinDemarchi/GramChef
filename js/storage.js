@@ -5,7 +5,6 @@ function loadLocal(){
   try{const raw=localStorage.getItem(KEY); if(raw) return JSON.parse(raw);}catch(e){}
   return {recipes:[],tags:['masas','cremas','sin gluten','navidad']};
 }
-function localCatalog(){ return (DB&&DB.catalog)||[]; }
 function saveLocal(){ try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){} }
 
 async function loadRemote(){
@@ -14,7 +13,7 @@ async function loadRemote(){
   const data=await res.json();
   if(data.error) throw new Error(data.error);
   // 'ingredients' es la pestaña de precios de la hoja (si el script la envía)
-  return { recipes:data.recipes||[], tags:data.tags||[], catalog:Array.isArray(data.ingredients)?data.ingredients:(localCatalog()) };
+  return { recipes:data.recipes||[], tags:data.tags||[], sheetIngredients:Array.isArray(data.ingredients)?data.ingredients:[] };
 }
 
 /* devuelve true si la hoja confirmó el cambio */
@@ -120,7 +119,8 @@ function mergeRemoteWithPending(remote, local){
     if(i>=0) recipes[i]=mine; else recipes.unshift(mine);
   });
   const tags=p.tags?unionTags(local.tags||[],remote.tags):remote.tags;
-  return {recipes,tags,catalog:remote.catalog||[]};
+  // el catálogo es de este dispositivo; la hoja solo aporta su pestaña 'ingredients'
+  return {recipes,tags,catalog:local.catalog||[],catalogDeleted:local.catalogDeleted||[],sheetIngredients:remote.sheetIngredients||[]};
 }
 
 /* Une dos colecciones sin perder recetas: si un id está en las dos
@@ -136,7 +136,10 @@ function mergeCollections(base, mine){
   });
   const tags=unionTags(base.tags||[],mine.tags||[]);
   const tagsChanged=tags.length!==(base.tags||[]).length;
-  return {data:{recipes,tags,catalog:base.catalog||mine.catalog||[]},toPush,tagsChanged};
+  return {data:{recipes,tags,
+    catalog:mergeCatalogs(base.catalog,mine.catalog),
+    catalogDeleted:mergeDeleted(base.catalogDeleted,mine.catalogDeleted),
+    sheetIngredients:base.sheetIngredients||mine.sheetIngredients||[]},toPush,tagsChanged};
 }
 
 /* ============================================================
@@ -175,7 +178,7 @@ function importBackup(input){
     if(!Array.isArray(data.recipes)){ toast('El archivo no es un respaldo válido'); return; }
     backupLocalSnapshot('antes de restaurar');
     const {data:merged,toPush,tagsChanged}=mergeCollections(DB,data);
-    DB=merged; saveLocal();
+    DB=merged; ensureCatalog(); saveLocal();
     if(isConnected()){
       toPush.forEach(id=>{ markPending('save',id); pushRecipe(id); });
       if(tagsChanged){ markPending('tags'); pushTags(); }

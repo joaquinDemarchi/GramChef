@@ -4,14 +4,14 @@
   document.documentElement.setAttribute('data-theme',t);
   setThemeIcon(t);
   if(!isConnected()){
-    DB=loadLocal();
+    DB=loadLocal(); ensureCatalog(); saveLocal();
     if(DB.recipes.length===0) state.view='config';
     render(); return;
   }
   state.view='loading'; render();
   try{
     const remote=await loadRemote();
-    if(remote){ DB=mergeRemoteWithPending(remote, loadLocal()); saveLocal(); }
+    if(remote){ DB=mergeRemoteWithPending(remote, loadLocal()); ensureCatalog(); saveLocal(); }
   }catch(e){
     console.error('Error cargando desde Sheets:',e);
     DB=loadLocal();

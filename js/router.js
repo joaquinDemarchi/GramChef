@@ -19,6 +19,7 @@ function render(){
   else if(state.view==='home') app.innerHTML=viewHome();
   else if(state.view==='recipe') app.innerHTML=viewRecipe();
   else if(state.view==='edit') app.innerHTML=viewEdit();
+  else if(state.view==='ingredients') app.innerHTML=viewIngredients();
   postRender();
 }
 

@@ -60,7 +60,7 @@ async function connectApi(){
   }
   // juntar: la hoja es la base y se suma/actualiza lo de este dispositivo
   const {data,toPush,tagsChanged}=mergeCollections(remote,local);
-  DB=data; saveLocal();
+  DB=data; ensureCatalog(); saveLocal();
   toPush.forEach(id=>markPending('save',id));
   if(tagsChanged) markPending('tags');
   state.view='home'; render();
