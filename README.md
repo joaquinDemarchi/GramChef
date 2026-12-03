@@ -6,6 +6,8 @@ Escalado de recetas por peso (gramos) + costos. HTML, CSS y JavaScript sin depen
 
 ```
 index.html            Estructura de la página y carga de CSS/JS
+manifest.webmanifest  Datos de la PWA (nombre, colores, íconos)
+icons/                Íconos de la app (icon.svg es el original; los PNG salen de ahí)
 css/
   variables.css       Paleta y tokens (tema claro y oscuro)
   base.css            Reset, tipografía, header, layout, footer
