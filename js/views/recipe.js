@@ -24,6 +24,7 @@ function viewRecipe(){
     return `<tr class="${anchored?'anchored':''}">
       <td>
         <div class="ing-name">${esc(ing.name)}</div>
+        ${ing.brand?`<div class="ing-brand">${esc(ing.brand)}</div>`:''}
         <div class="ing-orig">base ${fmt(ing.grams)} g</div>
       </td>
       <td class="num">
@@ -79,7 +80,7 @@ function viewRecipe(){
 
     <div class="rhead">
       <div>
-        <span class="tag" style="color:${acc}">${r.tag||'sin categoría'}</span>
+        <span class="tag" style="color:${acc}">${esc(r.tag||'sin categoría')}</span>
         <h2>${esc(r.name)}</h2>
         ${r.desc?`<p class="desc">${esc(r.desc)}</p>`:''}
       </div>

@@ -20,6 +20,8 @@ function toast(msg){
 }
 
 function esc(s){ return (s==null?'':String(s)).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+/* texto seguro para usar como argumento dentro de onclick="..." */
+function jsArg(s){ return esc(JSON.stringify(String(s==null?'':s))); }
 function fmt(n){ if(n==null||!isFinite(n)) return ''; const r=Math.round(n*10)/10; return Number.isInteger(r)?String(r):r.toFixed(1).replace(/\.0$/,''); }
 
 /* ---- tema ---- */

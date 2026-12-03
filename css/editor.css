@@ -18,8 +18,8 @@
 .ing-rows{display:flex;flex-direction:column;gap:10px;margin-top:14px}
 .ier{
   display:grid;
-  grid-template-columns:28px 1fr 44px;
-  grid-template-areas:"drag name rm" "drag fields fields";
+  grid-template-columns:28px minmax(0,1fr) 44px;
+  grid-template-areas:"drag name rm" "drag brand brand" "drag fields fields";
   gap:8px 8px;
   align-items:center;
   background:var(--paper);border:1px solid var(--line);border-radius:13px;padding:10px;
@@ -30,7 +30,9 @@
 .drag{grid-area:drag;cursor:grab;color:var(--ink-soft);min-height:44px;display:grid;place-items:center;flex:none;touch-action:none;border-radius:8px}
 .drag svg{width:18px;height:18px}
 .drag:active{cursor:grabbing;background:var(--paper-2)}
-.ier input.iname{grid-area:name;width:100%;border:1px solid var(--line-strong);background:var(--card);border-radius:10px;padding:12px 13px;outline:none;font-weight:500;min-height:44px}
+.ier .iname-wrap{grid-area:name}
+.ier .ibrand-wrap{grid-area:brand}
+.ier input.iname,.ier input.ibrand{width:100%;border:1px solid var(--line-strong);background:var(--card);border-radius:10px;padding:12px 13px;outline:none;font-weight:500;min-height:44px}
 .ier .rm{grid-area:rm;width:44px;height:44px;border-radius:10px;display:grid;place-items:center;color:var(--ink-soft);transition:.15s}
 .ier .rm:hover,.ier .rm:active{background:color-mix(in srgb,var(--warn) 15%,transparent);color:var(--warn)}
 .ier .rm svg{width:18px;height:18px}
@@ -43,7 +45,7 @@
 .ier .field-wrap .suffix{font-size:.78rem;color:var(--ink-soft);padding-left:6px}
 
 @media(min-width:640px){
-  .ier{grid-template-columns:28px 1fr auto 44px;grid-template-areas:"drag name fields rm";gap:8px}
+  .ier{grid-template-columns:28px minmax(0,1fr) 150px auto 44px;grid-template-areas:"drag name brand fields rm";gap:8px}
   .ier .ifields{width:auto}
   .ier .field-wrap{flex:none;width:118px}
   .ier .field-wrap.cost{width:138px}
@@ -66,3 +68,16 @@
 .tag-sugg button:hover{border-color:var(--crust);color:var(--crust)}
 
 .ed-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+
+.ier input.ibrand{font-weight:400}
+.ier input.iname:focus,.ier input.ibrand:focus{border-color:var(--crust);box-shadow:0 0 0 3px color-mix(in srgb,var(--crust) 14%,transparent)}
+
+/* lista desplegable de ingredientes y marcas */
+.combo-host{position:relative;min-width:0}
+.combo-list{position:absolute;left:0;top:calc(100% + 4px);z-index:30;min-width:100%;width:max-content;max-width:min(340px,86vw);
+  background:var(--card);border:1px solid var(--line-strong);border-radius:12px;box-shadow:var(--shadow-lg);
+  max-height:280px;overflow:auto;padding:4px;animation:fade .15s ease}
+.combo-opt{display:flex;flex-direction:column;justify-content:center;gap:1px;min-height:44px;padding:7px 12px;border-radius:9px;cursor:pointer;user-select:none}
+.combo-opt span{font-weight:600}
+.combo-opt small{font-size:.74rem;color:var(--ink-soft);font-family:'JetBrains Mono',monospace}
+.combo-opt:hover,.combo-opt.on{background:color-mix(in srgb,var(--crust) 10%,transparent)}

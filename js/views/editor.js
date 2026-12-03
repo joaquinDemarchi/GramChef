@@ -5,7 +5,7 @@ let draft=null; // receta en edición
 
 function newRecipe(){
   draft={ id:null, name:'', tag:'', desc:'', servings:8,
-    ingredients:[{name:'',grams:'',pricePerKg:''}], notes:'', _tags:[] };
+    ingredients:[{name:'',brand:'',grams:'',pricePerKg:''}], notes:'', _tags:[] };
   state.view='edit'; state.recipeId=null;
   window.scrollTo({top:0,behavior:'smooth'}); render();
 }
@@ -13,7 +13,7 @@ function newRecipe(){
 function editRecipe(){
   const r=curRecipe(); const v=r.versions[r.currentVersion];
   draft={ id:r.id, name:r.name, tag:r.tag, desc:r.desc, servings:r.servings,
-    ingredients:v.ingredients.map(i=>({name:i.name,grams:i.grams,pricePerKg:i.pricePerKg||''})),
+    ingredients:v.ingredients.map(i=>({name:i.name,brand:i.brand||'',grams:i.grams,pricePerKg:i.pricePerKg||''})),
     notes:v.notes, _tags: r.tag?[r.tag]:[] };
   state.view='edit'; window.scrollTo({top:0,behavior:'smooth'}); render();
 }
@@ -30,14 +30,15 @@ function duplicateRecipe(){
 function viewEdit(){
   const isNew=!draft.id;
   const tagPills=(draft._tags||[]).map(t=>
-    `<span class="tag-pill">${esc(t)}<button onclick="removeTag('${t.replace(/'/g,"\\'")}')">×</button></span>`).join('');
+    `<span class="tag-pill">${esc(t)}<button onclick="removeTag(${jsArg(t)})">×</button></span>`).join('');
   const suggs=DB.tags.filter(t=>!(draft._tags||[]).includes(t)).map(t=>
-    `<button onclick="addTag('${t.replace(/'/g,"\\'")}')">+ ${t}</button>`).join('');
+    `<button onclick="addTag(${jsArg(t)})">+ ${esc(t)}</button>`).join('');
 
   const ingRows=draft.ingredients.map((ing,i)=>`
     <div class="ier" draggable="true" data-i="${i}">
       <span class="drag" title="Arrastrar para reordenar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="18" r="1"/></svg></span>
-      <input class="iname" placeholder="Nombre del ingrediente" value="${esc(ing.name)}" oninput="updIng(${i},'name',this.value)">
+      <div class="combo-host iname-wrap"><input class="iname" data-combo="ing" data-i="${i}" autocomplete="off" placeholder="Ingrediente" value="${esc(ing.name)}" oninput="updIng(${i},'name',this.value)"></div>
+      <div class="combo-host ibrand-wrap"><input class="ibrand" data-combo="brand" data-i="${i}" autocomplete="off" placeholder="Marca (opcional)" value="${esc(ing.brand||'')}" oninput="updIng(${i},'brand',this.value)"></div>
       <div class="ifields">
         <div class="field-wrap"><input class="inum" type="number" inputmode="decimal" step="any" placeholder="0" value="${ing.grams}" oninput="updIng(${i},'grams',this.value)" onfocus="this.select()"><span class="suffix">g</span></div>
         <div class="field-wrap cost"><span class="pre">$</span><input class="iprice" type="number" inputmode="decimal" step="any" placeholder="por kg" value="${ing.pricePerKg}" oninput="updIng(${i},'pricePerKg',this.value)" onfocus="this.select()" title="Precio por kilo (opcional)"><span class="suffix">/kg</span></div>
@@ -76,7 +77,7 @@ function viewEdit(){
 
     <div class="ed-card">
       <div class="ing-editor-head"><div class="ttl">Ingredientes</div></div>
-      <div class="ed-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>El peso va en gramos. El precio por kilo es opcional y se usa para calcular costos.</div>
+      <div class="ed-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>Elegí un ingrediente de la lista o escribí uno nuevo: el precio se completa con el último que usaste. La marca y el precio por kilo son opcionales.</div>
       <div class="ing-rows" id="ingRows">${ingRows}</div>
       <button class="add-ing" onclick="addIng()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Agregar ingrediente</button>
     </div>
@@ -98,17 +99,18 @@ function viewEdit(){
 
 /* edición de ingredientes */
 function updIng(i,field,val){
-  if(field==='name') draft.ingredients[i].name=val;
-  else draft.ingredients[i][field]= val===''?'':parseFloat(val);
+  const ing=draft.ingredients[i];
+  if(field==='name'||field==='brand') ing[field]=val;
+  else { ing[field]= val===''?'':parseFloat(val); if(field==='pricePerKg') ing._autoPrice=false; }
 }
 function addIng(){
-  draft.ingredients.push({name:'',grams:'',pricePerKg:''});
+  draft.ingredients.push({name:'',brand:'',grams:'',pricePerKg:''});
   rerenderEditKeepFocus();
   // foco directo en el nombre del nuevo ingrediente
   const rows=document.querySelectorAll('.ier .iname');
   rows[rows.length-1]?.focus();
 }
-function rmIng(i){ draft.ingredients.splice(i,1); if(draft.ingredients.length===0) draft.ingredients.push({name:'',grams:'',pricePerKg:''}); rerenderEditKeepFocus(); }
+function rmIng(i){ draft.ingredients.splice(i,1); if(draft.ingredients.length===0) draft.ingredients.push({name:'',brand:'',grams:'',pricePerKg:''}); rerenderEditKeepFocus(); }
 function rerenderEditKeepFocus(){ const app=document.getElementById('app'); app.innerHTML=viewEdit(); postRender(); }
 
 /* tags */
@@ -128,7 +130,8 @@ function saveRecipe(){
   if(!draft.name){ toast('Ponele un nombre a la receta'); document.getElementById('dName')?.focus(); return; }
   const ings=draft.ingredients
     .filter(i=>(i.name||'').trim()!=='' )
-    .map(i=>({name:i.name.trim(), grams:parseFloat(i.grams)||0, pricePerKg:parseFloat(i.pricePerKg)||0}));
+    .map(i=>{ const o={name:i.name.trim(), grams:parseFloat(i.grams)||0, pricePerKg:parseFloat(i.pricePerKg)||0};
+      const b=(i.brand||'').trim(); if(b) o.brand=b; return o; });
   if(ings.length===0){ toast('Agregá al menos un ingrediente'); return; }
 
   const tag=(draft._tags&&draft._tags[0])||'';

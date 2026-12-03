@@ -16,12 +16,12 @@ function viewHome(){
   let list=DB.recipes.filter(r=>{
     const okTag = state.filter==='todas' || r.tag===state.filter;
     const okQ = !q || r.name.toLowerCase().includes(q) || (r.tag||'').includes(q) ||
-                r.versions[r.currentVersion].ingredients.some(i=>i.name.toLowerCase().includes(q));
+                r.versions[r.currentVersion].ingredients.some(i=>i.name.toLowerCase().includes(q)||(i.brand||'').toLowerCase().includes(q));
     return okTag && okQ;
   });
 
   const chips=['todas',...DB.tags].map(t=>
-    `<button class="chip ${state.filter===t?'on':''}" onclick="setFilter('${t.replace(/'/g,"\\'")}')">${t}</button>`).join('');
+    `<button class="chip ${state.filter===t?'on':''}" onclick="setFilter(${jsArg(t)})">${esc(t)}</button>`).join('');
 
   let cards;
   if(list.length===0){
@@ -37,7 +37,7 @@ function viewHome(){
       const acc=accentFor(r.tag);
       return `<div class="rc" style="--accent:${acc}" onclick="go('recipe','${r.id}')">
         ${r.versions.length>1?`<span class="ver-badge">${r.versions.length} versiones</span>`:''}
-        <span class="tag">${r.tag||'sin categoría'}</span>
+        <span class="tag">${esc(r.tag||'sin categoría')}</span>
         <h3>${esc(r.name)}</h3>
         <div class="meta">
           <span class="ing-count">${v.ingredients.length} ingredientes</span>

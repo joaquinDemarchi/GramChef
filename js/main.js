@@ -20,3 +20,10 @@
   state.view='home'; render();
   if(pendingCount()>0) flushPending();
 })();
+
+/* ---- sin conexión: registra el service worker (solo en http/https) ---- */
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('sw.js').catch(e=>console.warn('Service worker no registrado:',e));
+  });
+}

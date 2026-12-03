@@ -5,6 +5,7 @@ function loadLocal(){
   try{const raw=localStorage.getItem(KEY); if(raw) return JSON.parse(raw);}catch(e){}
   return {recipes:[],tags:['masas','cremas','sin gluten','navidad']};
 }
+function localCatalog(){ return (DB&&DB.catalog)||[]; }
 function saveLocal(){ try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){} }
 
 async function loadRemote(){
@@ -12,7 +13,8 @@ async function loadRemote(){
   const res=await fetch(url); if(!res.ok) throw new Error('Error '+res.status);
   const data=await res.json();
   if(data.error) throw new Error(data.error);
-  return { recipes:data.recipes||[], tags:data.tags||[] };
+  // 'ingredients' es la pestaña de precios de la hoja (si el script la envía)
+  return { recipes:data.recipes||[], tags:data.tags||[], catalog:Array.isArray(data.ingredients)?data.ingredients:(localCatalog()) };
 }
 
 /* devuelve true si la hoja confirmó el cambio */
@@ -118,7 +120,7 @@ function mergeRemoteWithPending(remote, local){
     if(i>=0) recipes[i]=mine; else recipes.unshift(mine);
   });
   const tags=p.tags?unionTags(local.tags||[],remote.tags):remote.tags;
-  return {recipes,tags};
+  return {recipes,tags,catalog:remote.catalog||[]};
 }
 
 /* Une dos colecciones sin perder recetas: si un id está en las dos
@@ -134,7 +136,7 @@ function mergeCollections(base, mine){
   });
   const tags=unionTags(base.tags||[],mine.tags||[]);
   const tagsChanged=tags.length!==(base.tags||[]).length;
-  return {data:{recipes,tags},toPush,tagsChanged};
+  return {data:{recipes,tags,catalog:base.catalog||mine.catalog||[]},toPush,tagsChanged};
 }
 
 /* ============================================================

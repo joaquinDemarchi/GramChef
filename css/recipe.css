@@ -78,3 +78,5 @@ tfoot .tot{text-align:right;font-family:'JetBrains Mono',monospace;font-size:1.1
 /* campos bloqueados mientras hay un ingrediente fijado con ⚓ */
 .winput[readonly],.mini-field input[readonly]{opacity:.55;cursor:not-allowed;background:var(--paper-2)}
 .winput[readonly]:focus,.mini-field input[readonly]:focus{border-color:var(--line-strong);box-shadow:none}
+
+.ing-brand{font-size:.78rem;font-weight:500;color:var(--sage);line-height:1.3}
